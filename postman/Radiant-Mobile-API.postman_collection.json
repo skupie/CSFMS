@@ -1,0 +1,681 @@
+{
+  "info": {
+    "_postman_id": "0f4627d9-d4bc-4e3d-99f8-1e20f76ff7cc",
+    "name": "Radiant Mobile API",
+    "description": "APK-ready collection for Radiant member/admin APIs (Laravel Sanctum).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "if (data.token) {",
+                  "  pm.collectionVariables.set('token', data.token);",
+                  "}",
+                  "if (data.user && data.user.role) {",
+                  "  pm.collectionVariables.set('current_role', data.user.role);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\",\n  \"device_name\": \"{{device_name}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/auth/login"
+          },
+          "response": []
+        },
+        {
+          "name": "Member Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "if (data.token) {",
+                  "  pm.collectionVariables.set('token', data.token);",
+                  "}",
+                  "if (data.user && data.user.role) {",
+                  "  pm.collectionVariables.set('current_role', data.user.role);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{member_email}}\",\n  \"password\": \"{{member_password}}\",\n  \"device_name\": \"{{device_name}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/auth/login"
+          },
+          "response": []
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.collectionVariables.unset('token');",
+                  "pm.collectionVariables.unset('current_role');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/auth/logout"
+          },
+          "response": []
+        },
+        {
+          "name": "Forgot Password OTP",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{reset_email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/auth/forgot-password"
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Password With OTP",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{reset_email}}\",\n  \"otp\": \"{{otp}}\",\n  \"password\": \"{{new_member_password}}\",\n  \"password_confirmation\": \"{{new_member_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/auth/reset-password"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Members - List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (!pm.collectionVariables.get('member_id') && data.data && data.data.length) {",
+                  "  pm.collectionVariables.set('member_id', String(data.data[0].id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/members?search=&per_page=10"
+          },
+          "response": []
+        },
+        {
+          "name": "Members - Create",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now();",
+                  "pm.collectionVariables.set('new_member_email', `apk.member.${suffix}@example.com`);",
+                  "pm.collectionVariables.set('new_member_nid', `NID-${suffix}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "if (data.member && data.member.id) {",
+                  "  pm.collectionVariables.set('member_id', String(data.member.id));",
+                  "}",
+                  "if (data.member && data.member.email) {",
+                  "  pm.collectionVariables.set('member_email', data.member.email);",
+                  "}",
+                  "pm.collectionVariables.set('member_password', pm.collectionVariables.get('new_member_password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "full_name",
+                  "value": "{{new_member_name}}",
+                  "type": "text"
+                },
+                {
+                  "key": "nid",
+                  "value": "{{new_member_nid}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{new_member_email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{new_member_password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "{{new_member_mobile}}",
+                  "type": "text"
+                },
+                {
+                  "key": "nominee_name",
+                  "value": "{{new_nominee_name}}",
+                  "type": "text"
+                },
+                {
+                  "key": "nominee_nid",
+                  "value": "{{new_nominee_nid}}",
+                  "type": "text"
+                },
+                {
+                  "key": "share",
+                  "value": "{{share}}",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "nominee_photo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/admin/members"
+          },
+          "response": []
+        },
+        {
+          "name": "Members - Show",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/members/{{member_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Members - Update (Form Data + _method PATCH)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PATCH",
+                  "type": "text"
+                },
+                {
+                  "key": "full_name",
+                  "value": "{{new_member_name}} Updated",
+                  "type": "text"
+                },
+                {
+                  "key": "nid",
+                  "value": "{{new_member_nid}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{member_email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "{{new_member_mobile}}",
+                  "type": "text"
+                },
+                {
+                  "key": "nominee_name",
+                  "value": "{{new_nominee_name}}",
+                  "type": "text"
+                },
+                {
+                  "key": "nominee_nid",
+                  "value": "{{new_nominee_nid}}",
+                  "type": "text"
+                },
+                {
+                  "key": "share",
+                  "value": "{{share}}",
+                  "type": "text"
+                },
+                {
+                  "key": "remove_image",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "remove_nominee_photo",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "nominee_photo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/admin/members/{{member_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Members - Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/admin/members/{{member_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Deposits - List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (!pm.collectionVariables.get('deposit_id') && data.data && data.data.length) {",
+                  "  pm.collectionVariables.set('deposit_id', String(data.data[0].id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/deposits?member_id={{member_id}}&year={{year}}&per_page=12"
+          },
+          "response": []
+        },
+        {
+          "name": "Deposits - Create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "if (data.deposit && data.deposit.id) {",
+                  "  pm.collectionVariables.set('deposit_id', String(data.deposit.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": {{member_id}},\n  \"year\": {{year}},\n  \"month\": {{month}},\n  \"base_amount\": {{base_amount}},\n  \"type\": \"{{deposit_type}}\",\n  \"notes\": \"Created from Postman collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/admin/deposits"
+          },
+          "response": []
+        },
+        {
+          "name": "Deposits - Show",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/deposits/{{deposit_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Deposits - Update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": {{member_id}},\n  \"year\": {{year}},\n  \"month\": {{month}},\n  \"base_amount\": {{base_amount}},\n  \"type\": \"bank\",\n  \"notes\": \"Updated from Postman collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/admin/deposits/{{deposit_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Deposits - Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/admin/deposits/{{deposit_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Due Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/due-summary?search=&per_page=10"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Member",
+      "item": [
+        {
+          "name": "Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/member/profile"
+          },
+          "response": []
+        },
+        {
+          "name": "Ledger",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/member/ledger?year={{year}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Due Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/member/due-summary?year={{year}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Share Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/member/share-details"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "current_role",
+      "value": ""
+    },
+    {
+      "key": "device_name",
+      "value": "android-app"
+    },
+    {
+      "key": "admin_email",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "admin_password",
+      "value": "password"
+    },
+    {
+      "key": "member_email",
+      "value": "member@example.com"
+    },
+    {
+      "key": "member_password",
+      "value": "password"
+    },
+    {
+      "key": "reset_email",
+      "value": "member@example.com"
+    },
+    {
+      "key": "otp",
+      "value": ""
+    },
+    {
+      "key": "member_id",
+      "value": ""
+    },
+    {
+      "key": "deposit_id",
+      "value": ""
+    },
+    {
+      "key": "new_member_name",
+      "value": "APK Member"
+    },
+    {
+      "key": "new_member_email",
+      "value": "apk.member@example.com"
+    },
+    {
+      "key": "new_member_nid",
+      "value": "NID-100000"
+    },
+    {
+      "key": "new_member_password",
+      "value": "member-password"
+    },
+    {
+      "key": "new_member_mobile",
+      "value": "01700000000"
+    },
+    {
+      "key": "new_nominee_name",
+      "value": "Nominee Person"
+    },
+    {
+      "key": "new_nominee_nid",
+      "value": "NID-200000"
+    },
+    {
+      "key": "share",
+      "value": "1"
+    },
+    {
+      "key": "year",
+      "value": "2026"
+    },
+    {
+      "key": "month",
+      "value": "1"
+    },
+    {
+      "key": "base_amount",
+      "value": "3000"
+    },
+    {
+      "key": "deposit_type",
+      "value": "cash"
+    }
+  ]
+}

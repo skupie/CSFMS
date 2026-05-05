@@ -1,0 +1,1207 @@
+openapi: 3.0.3
+info:
+  title: Radiant APK API
+  version: 1.0.0
+  description: |
+    Swagger/OpenAPI documentation for integrating the Radiant backend with Android APK apps
+    for Admin and Member roles.
+
+    Authentication:
+    - Use `POST /api/auth/login` to get a Sanctum bearer token.
+    - Send `Authorization: Bearer <token>` for protected endpoints.
+
+    Roles:
+    - Admin endpoints: `/api/admin/*`
+    - Member endpoints: `/api/member/*`
+servers:
+  - url: http://127.0.0.1:8000
+    description: Local development
+tags:
+  - name: Auth
+    description: Login, OTP password reset, token profile/logout
+  - name: Admin Members
+    description: Admin member CRUD APIs
+  - name: Admin Deposits
+    description: Admin deposit management APIs
+  - name: Admin Reports
+    description: Admin due summary APIs
+  - name: Member Dashboard
+    description: Member self-service APIs for dashboard screens
+paths:
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login and generate token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Request password reset OTP
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '200':
+          description: OTP request accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Reset password using OTP
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          description: Password reset successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Get authenticated user profile
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout current token session
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/admin/members:
+    get:
+      tags: [Admin Members]
+      summary: List members
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          required: false
+          description: Search by full_name, email, nid
+        - in: query
+          name: per_page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          required: false
+      responses:
+        '200':
+          description: Paginated member list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembersCollectionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Admin Members]
+      summary: Create member
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MemberCreateRequest'
+      responses:
+        '201':
+          description: Member created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberSingleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/admin/members/{member}:
+    parameters:
+      - in: path
+        name: member
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Admin Members]
+      summary: Get member details
+      responses:
+        '200':
+          description: Member details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberShowResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Admin Members]
+      summary: Update member (full update)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MemberUpdateRequest'
+      responses:
+        '200':
+          description: Member updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberSingleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    patch:
+      tags: [Admin Members]
+      summary: Update member (partial update)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MemberUpdateRequest'
+      responses:
+        '200':
+          description: Member updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberSingleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Admin Members]
+      summary: Delete member
+      responses:
+        '200':
+          description: Member deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/admin/deposits:
+    get:
+      tags: [Admin Deposits]
+      summary: List deposits
+      parameters:
+        - in: query
+          name: member_id
+          schema:
+            type: integer
+          required: false
+        - in: query
+          name: year
+          schema:
+            type: integer
+          required: false
+        - in: query
+          name: per_page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 12
+          required: false
+      responses:
+        '200':
+          description: Paginated deposit list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositsCollectionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Admin Deposits]
+      summary: Create deposit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepositUpsertRequest'
+      responses:
+        '201':
+          description: Deposit created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositSingleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/admin/deposits/{deposit}:
+    parameters:
+      - in: path
+        name: deposit
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Admin Deposits]
+      summary: Get deposit details
+      responses:
+        '200':
+          description: Deposit details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositShowResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Admin Deposits]
+      summary: Update deposit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepositUpsertRequest'
+      responses:
+        '200':
+          description: Deposit updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositSingleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    patch:
+      tags: [Admin Deposits]
+      summary: Update deposit (partial)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepositUpsertRequest'
+      responses:
+        '200':
+          description: Deposit updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositSingleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Admin Deposits]
+      summary: Delete deposit
+      responses:
+        '200':
+          description: Deposit deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/admin/due-summary:
+    get:
+      tags: [Admin Reports]
+      summary: Member due summary report
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: per_page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          required: false
+      responses:
+        '200':
+          description: Due summary list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDueSummaryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/member/profile:
+    get:
+      tags: [Member Dashboard]
+      summary: Member profile
+      responses:
+        '200':
+          description: Member profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/member/ledger:
+    get:
+      tags: [Member Dashboard]
+      summary: Member yearly ledger
+      parameters:
+        - in: query
+          name: year
+          schema:
+            type: integer
+          required: false
+      responses:
+        '200':
+          description: Ledger payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberLedgerResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/member/due-summary:
+    get:
+      tags: [Member Dashboard]
+      summary: Member due summary by optional year
+      parameters:
+        - in: query
+          name: year
+          schema:
+            type: integer
+          required: false
+      responses:
+        '200':
+          description: Due summary payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberDueSummaryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/member/share-details:
+    get:
+      tags: [Member Dashboard]
+      summary: Member share detail totals
+      responses:
+        '200':
+          description: Share detail payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberShareDetailsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: SanctumToken
+
+  responses:
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationErrorResponse'
+    Unauthorized:
+      description: Missing/invalid token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessageResponse'
+    Forbidden:
+      description: Role not permitted
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessageResponse'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessageResponse'
+
+  schemas:
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    ErrorMessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+
+    ValidationErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        device_name:
+          type: string
+      required: [email, password]
+
+    ForgotPasswordRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required: [email]
+
+    ResetPasswordRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        otp:
+          type: string
+          minLength: 6
+          maxLength: 6
+          example: "123456"
+        password:
+          type: string
+          minLength: 8
+        password_confirmation:
+          type: string
+          minLength: 8
+      required: [email, otp, password, password_confirmation]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [admin, member]
+        profile_photo_url:
+          type: string
+          nullable: true
+        email_verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        member:
+          $ref: '#/components/schemas/Member'
+
+    MemberUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [admin, member]
+
+    Member:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        full_name:
+          type: string
+        nid:
+          type: string
+        email:
+          type: string
+          format: email
+        mobile_number:
+          type: string
+        nominee_name:
+          type: string
+        nominee_nid:
+          type: string
+        share:
+          type: integer
+        image:
+          type: string
+          nullable: true
+        image_url:
+          type: string
+          nullable: true
+        nominee_photo:
+          type: string
+          nullable: true
+        nominee_photo_url:
+          type: string
+          nullable: true
+        deposits_count:
+          type: integer
+          nullable: true
+        total_deposited:
+          type: number
+          format: float
+          nullable: true
+        due_total:
+          type: number
+          format: float
+          nullable: true
+        due_months_count:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+        user:
+          $ref: '#/components/schemas/MemberUser'
+
+    DueMonth:
+      type: object
+      properties:
+        year:
+          type: integer
+        month:
+          type: integer
+        base_amount:
+          type: number
+          format: float
+        amount:
+          type: number
+          format: float
+      required: [year, month, base_amount, amount]
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        token_type:
+          type: string
+          example: Bearer
+        user:
+          $ref: '#/components/schemas/User'
+      required: [token, token_type, user]
+
+    MeResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+      required: [user]
+
+    MemberSingleResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        member:
+          $ref: '#/components/schemas/Member'
+      required: [member]
+
+    MemberShowResponse:
+      type: object
+      properties:
+        member:
+          $ref: '#/components/schemas/Member'
+        due_summary:
+          type: object
+          properties:
+            total:
+              type: number
+              format: float
+            months:
+              type: array
+              items:
+                $ref: '#/components/schemas/DueMonth'
+          required: [total, months]
+      required: [member, due_summary]
+
+    PaginationLink:
+      type: object
+      properties:
+        url:
+          type: string
+          nullable: true
+        label:
+          type: string
+        active:
+          type: boolean
+
+    PaginationMeta:
+      type: object
+      properties:
+        current_page:
+          type: integer
+        from:
+          type: integer
+          nullable: true
+        last_page:
+          type: integer
+        path:
+          type: string
+        per_page:
+          type: integer
+        to:
+          type: integer
+          nullable: true
+        total:
+          type: integer
+
+    MembersCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+        links:
+          type: object
+          properties:
+            first:
+              type: string
+              nullable: true
+            last:
+              type: string
+              nullable: true
+            prev:
+              type: string
+              nullable: true
+            next:
+              type: string
+              nullable: true
+        meta:
+          allOf:
+            - $ref: '#/components/schemas/PaginationMeta'
+            - type: object
+              properties:
+                links:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/PaginationLink'
+
+    MemberCreateRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+        nid:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        mobile_number:
+          type: string
+        nominee_name:
+          type: string
+        nominee_nid:
+          type: string
+        share:
+          type: integer
+          minimum: 1
+        image:
+          type: string
+          format: binary
+        nominee_photo:
+          type: string
+          format: binary
+      required:
+        - full_name
+        - nid
+        - email
+        - password
+        - mobile_number
+        - nominee_name
+        - nominee_nid
+        - share
+
+    MemberUpdateRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+        nid:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+          nullable: true
+        mobile_number:
+          type: string
+        nominee_name:
+          type: string
+        nominee_nid:
+          type: string
+        share:
+          type: integer
+          minimum: 1
+        image:
+          type: string
+          format: binary
+        nominee_photo:
+          type: string
+          format: binary
+        remove_image:
+          type: boolean
+        remove_nominee_photo:
+          type: boolean
+      required:
+        - full_name
+        - nid
+        - email
+        - mobile_number
+        - nominee_name
+        - nominee_nid
+        - share
+
+    DepositMember:
+      type: object
+      properties:
+        id:
+          type: integer
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        share:
+          type: integer
+
+    Deposit:
+      type: object
+      properties:
+        id:
+          type: integer
+        member_id:
+          type: integer
+        year:
+          type: integer
+        month:
+          type: integer
+        month_label:
+          type: string
+        base_amount:
+          type: number
+          format: float
+        total_amount:
+          type: number
+          format: float
+        type:
+          type: string
+          enum: [cash, bkash, bank, due]
+        notes:
+          type: string
+          nullable: true
+        deposited_at:
+          type: string
+          format: date-time
+          nullable: true
+        deposited_at_local:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+        member:
+          $ref: '#/components/schemas/DepositMember'
+
+    DepositUpsertRequest:
+      type: object
+      properties:
+        member_id:
+          type: integer
+        year:
+          type: integer
+        month:
+          type: integer
+          minimum: 1
+          maximum: 14
+        base_amount:
+          type: number
+          format: float
+          minimum: 0.01
+        type:
+          type: string
+          enum: [cash, bkash, bank, due]
+        deposited_at:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          maxLength: 500
+          nullable: true
+      required: [member_id, year, month, base_amount, type]
+
+    DepositSingleResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        deposit:
+          $ref: '#/components/schemas/Deposit'
+      required: [deposit]
+
+    DepositShowResponse:
+      type: object
+      properties:
+        deposit:
+          $ref: '#/components/schemas/Deposit'
+      required: [deposit]
+
+    DepositsCollectionSummary:
+      type: object
+      properties:
+        overall_total:
+          type: number
+          format: float
+        filtered_total:
+          type: number
+          format: float
+        available_years:
+          type: array
+          items:
+            type: integer
+
+    DepositsCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Deposit'
+        links:
+          type: object
+          properties:
+            first:
+              type: string
+              nullable: true
+            last:
+              type: string
+              nullable: true
+            prev:
+              type: string
+              nullable: true
+            next:
+              type: string
+              nullable: true
+        meta:
+          allOf:
+            - $ref: '#/components/schemas/PaginationMeta'
+            - type: object
+              properties:
+                links:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/PaginationLink'
+        summary:
+          $ref: '#/components/schemas/DepositsCollectionSummary'
+
+    AdminDueSummaryItem:
+      type: object
+      properties:
+        member:
+          $ref: '#/components/schemas/Member'
+        due_total:
+          type: number
+          format: float
+        due_months_count:
+          type: integer
+
+    AdminDueSummaryResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDueSummaryItem'
+        meta:
+          type: object
+          properties:
+            current_page:
+              type: integer
+            last_page:
+              type: integer
+            per_page:
+              type: integer
+            total:
+              type: integer
+
+    MemberProfileResponse:
+      type: object
+      properties:
+        member:
+          $ref: '#/components/schemas/Member'
+
+    LedgerEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        base_amount:
+          type: number
+          format: float
+        total_amount:
+          type: number
+          format: float
+        type:
+          type: string
+        deposited_at:
+          type: string
+          format: date-time
+          nullable: true
+        deposited_at_local:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+
+    LedgerMonth:
+      type: object
+      properties:
+        month:
+          type: integer
+        label:
+          type: string
+        total:
+          type: number
+          format: float
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerEntry'
+
+    MemberLedgerResponse:
+      type: object
+      properties:
+        year:
+          type: integer
+        available_years:
+          type: array
+          items:
+            type: integer
+        monthly_data:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerMonth'
+        year_total:
+          type: number
+          format: float
+        lifetime_total:
+          type: number
+          format: float
+        due_summary:
+          type: object
+          properties:
+            total:
+              type: number
+              format: float
+            months:
+              type: array
+              items:
+                $ref: '#/components/schemas/DueMonth'
+
+    MemberDueSummaryResponse:
+      type: object
+      properties:
+        selected_year:
+          type: integer
+          nullable: true
+        available_years:
+          type: array
+          items:
+            type: integer
+        summary:
+          type: object
+          properties:
+            total:
+              type: number
+              format: float
+            months:
+              type: array
+              items:
+                $ref: '#/components/schemas/DueMonth'
+
+    MemberShareDetailsResponse:
+      type: object
+      properties:
+        member:
+          $ref: '#/components/schemas/Member'
+        total_deposited:
+          type: number
+          format: float
+        total_due:
+          type: number
+          format: float
+
+security:
+  - BearerAuth: []
